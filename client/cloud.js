@@ -1,5 +1,6 @@
 import { Peer, util } from 'peerjs';
 import { ClassroomStore } from '../lib/classroom-store.js';
+import { connectToTeacher } from './teacher-connection.js';
 
 const room = `earth-${location.hostname.replace(/[^a-z0-9]+/g, '-')}`;
 const options = { config: { iceServers: [
@@ -47,36 +48,6 @@ export function hostClassroom(onState, offline) {
   };
 }
 
-export function joinClassroom(id, onState, offline) {
-  let channel;
-  function connect() {
-    const peer = new Peer(crypto.randomUUID(), options);
-    let stopped = false;
-    const timeout = setTimeout(retry, 12000);
-    function retry() {
-      if (stopped) return;
-      stopped = true;
-      clearTimeout(timeout);
-      channel = null;
-      peer.destroy();
-      offline();
-      setTimeout(connect, 3000);
-    }
-    peer.on('error', retry);
-    peer.on('close', retry);
-    peer.on('open', () => {
-      channel = peer.connect(room, { metadata: { id }, reliable: true });
-      channel.on('error', retry);
-      channel.on('close', retry);
-      channel.on('data', state => {
-        clearTimeout(timeout);
-        if (!stopped) onState(state);
-      });
-    });
-  }
-  connect();
-  return message => {
-    if (!channel?.open) throw new Error('等待连接');
-    channel.send(message);
-  };
+export function joinClassroom(id, onState, progress) {
+  return connectToTeacher(() => new Peer(crypto.randomUUID(), options), room, id, onState, progress);
 }

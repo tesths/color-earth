@@ -23,7 +23,7 @@ export function connectStudent(id, painted, status, refresh) {
       refresh();
     }
     status.textContent = reset ? '老师已清空全班作品' : '已同步到教师大屏';
-  }, () => { status.textContent = '等待连接教师大屏…'; });
+  }, message => { status.textContent = message || '等待连接教师大屏…'; });
 
   function matches(colors) {
     return painted.size === Object.keys(colors).length && [...painted].every(([key, value]) => colors[key] === value);

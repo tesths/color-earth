@@ -26,7 +26,6 @@
             <button id="flip" type="button" class="small-button" title="转动半圈" aria-label="转动半圈"><span aria-hidden="true">↻</span> 转半圈</button>
             <button id="home" type="button" class="small-button" title="恢复初始视角">回正</button>
           </div>
-          <button id="rainbow" class="small-button rainbow-tool" type="button" aria-pressed="false"><span aria-hidden="true">🌈</span> 涂彩虹</button>
           <p id="scene-hint" class="scene-hint"><span aria-hidden="true">↔</span> 拖动地球，探索另一面</p>
           <p id="renderer-error" class="renderer-error" hidden>这个浏览器暂时无法显示 3D 地球。请用支持 WebGL 2 的浏览器打开。</p>
         </div>
@@ -35,16 +34,11 @@
             <label class="find"><span>找物体</span><select id="find-region" aria-label="找物体"><option value="">选择物体</option></select></label>
             <button id="paint-found" class="plain-button paint-found" type="button" hidden>涂这里</button>
           </div>
-          <button id="example" type="button" class="plain-button" aria-pressed="false"><span aria-hidden="true">✦</span> <span id="example-label">看彩色示例</span></button>
         </div>
       </section>
       <aside class="palette" aria-labelledby="palette-title">
         <div class="palette-heading">
           <h2 id="palette-title" lang="en">Paint box</h2>
-          <div class="modes" role="group" aria-label="涂色模式">
-            <button id="free" type="button" aria-pressed="true">自由涂色</button>
-            <button id="guided" type="button" aria-pressed="false">颜色演示</button>
-          </div>
         </div>
         <p id="instructions" class="instructions">先选颜色，再点地球上的物体上色。</p>
         <div id="colors" class="colors" role="group" aria-label="选择颜色"></div>

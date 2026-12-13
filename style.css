@@ -68,14 +68,11 @@ h1 span { color: var(--teal); }
 .small-button, .scene-hint { border: 1px solid #ffffffb0; background: #f8fffcda; border-radius: 8px; backdrop-filter: blur(8px); }
 .small-button { padding: 5px 11px; min-height: 38px; font-size: 12px; }
 .small-button span { margin-right: 3px; font-size: 17px; line-height: 0; }
-.workspace :is(.small-button, .plain-button, .modes button, .color-button) { transition: transform .24s var(--tap-spring); }
-.workspace :is(.small-button, .plain-button, .modes button, .color-button):active:not(:disabled) {
+.workspace :is(.small-button, .plain-button, .color-button) { transition: transform .24s var(--tap-spring); }
+.workspace :is(.small-button, .plain-button, .color-button):active:not(:disabled) {
   transform: scale(.95, .91);
   transition: transform .075s ease-out;
 }
-.rainbow-tool { position: absolute; z-index: 1; top: 16px; right: 16px; background: #fff8ee; }
-.rainbow-tool[aria-pressed='true'] { background: #fff0d8; border-color: #9d7346; }
-.rainbow-tool span { font-size: 14px; }
 .scene-hint { position: absolute; z-index: 1; bottom: 14px; left: 16px; padding: 6px 12px; color: #244f53; font-size: 12px; pointer-events: none; }
 .scene-hint span { margin-right: 3px; font-size: 16px; vertical-align: -1px; }
 .renderer-error { position: absolute; inset: 45% 15% auto; text-align: center; }
@@ -87,14 +84,10 @@ h1 span { color: var(--teal); }
 .find select { max-width: 152px; min-height: 36px; border: 1px solid var(--line); border-radius: 8px; background: #f7faf7; padding: 3px 8px; font-size: 12px; }
 .plain-button { min-height: 38px; padding: 4px 7px; border: 0; background: transparent; border-radius: 9px; font-size: 13px; }
 .paint-found { background: #e7f0de; color: var(--teal); }
-.scene-footer #example[aria-pressed='true'] { background: #e7f0de; color: var(--teal); }
 .plain-button span[aria-hidden] { margin-right: 2px; color: var(--teal); font-size: 16px; }
 .palette { min-width: 0; padding: 18px; display: flex; flex-direction: column; box-shadow: 0 3px 12px #254c3f0a; animation: panel-arrive .52s .06s ease-out both; }
 .palette-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 h2 { font-size: 29px; font-weight: 900; line-height: 1.05; }
-.modes { display: flex; flex: 0 0 auto; gap: 3px; padding: 3px; background: #edf3ef; border-radius: 8px; }
-.modes button { flex: 1; min-height: 36px; padding-inline: 9px; border-radius: 6px; border: 0; background: transparent; font-size: 12px; white-space: nowrap; }
-.modes button[aria-pressed='true'] { background: #fff; box-shadow: 0 1px 3px #1a472a22; color: var(--teal); }
 .instructions { margin: 14px 0 11px; font-size: 13px; color: var(--muted); }
 .colors { display: grid; flex: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(76px, 1fr); gap: 9px; }
 .color-button {
@@ -197,14 +190,12 @@ h2 { font-size: 29px; font-weight: 900; line-height: 1.05; }
   .scene-card, .palette { border-radius: 8px; }
   .viewport { min-height: 280px; height: min(83vw, 460px); }
   .scene-tools { top: 9px; left: 9px; }
-  .rainbow-tool { top: auto; bottom: 9px; right: 9px; }
   .scene-hint { bottom: 9px; left: 9px; }
   .scene-footer { padding-inline: 9px; }
   .find select { max-width: 116px; }
   .palette { padding-top: 14px; }
   .palette-heading { display: flex; justify-content: space-between; align-items: center; gap: 7px; }
   h2 { font-size: 28px; }
-  .modes button { padding-inline: 8px; white-space: nowrap; }
   .instructions { margin-top: 9px; }
   .color-button { min-height: 64px; padding-block: 4px; }
   .color-button strong { margin-top: 2px; font-size: 14px; }
@@ -219,16 +210,15 @@ h2 { font-size: 29px; font-weight: 900; line-height: 1.05; }
   .find { gap: 3px; }
   .plain-button { font-size: 12px; }
   .palette-heading { align-items: start; flex-direction: column; }
-  .modes { width: 100%; }
   .colors { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (any-pointer: coarse), (max-width: 735px) {
-  .workspace :is(.small-button, .plain-button, .modes button, select) { min-width: 44px; min-height: 44px; }
+  .workspace :is(.small-button, .plain-button, select) { min-width: 44px; min-height: 44px; }
   .workspace select { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .lesson-header, .scene-card, .palette { animation: none; }
-  .workspace :is(.small-button, .plain-button, .modes button, .color-button):is(:hover, :active) { transform: none; }
+  .workspace :is(.small-button, .plain-button, .color-button):is(:hover, :active) { transform: none; }
 }
 .teacher-body { min-width: 320px; min-height: 100vh; background: var(--paper); }
 .teacher-workspace { width: min(1880px, calc(100% - 64px)); height: 100vh; height: 100svh; min-height: 650px; margin: 0 auto; padding: 20px 0; display: flex; flex-direction: column; }

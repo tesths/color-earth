@@ -10,8 +10,6 @@ const viewport = byId('viewport');
 const wordLabel = byId('word');
 const status = byId('status');
 const palette = byId('colors');
-const rainbowButton = byId('rainbow');
-const exampleButton = byId('example');
 const regionSelect = byId('find-region');
 const paintFound = byId('paint-found');
 const wordCard = byId('word-card');
@@ -26,12 +24,8 @@ const saveSnapshot = connectStudent(studentId, painted, saveState, () => {
   history.length = 0;
   refreshWorldColors();
 });
-const exampleColors = new Map(Object.entries(regions).map(([id, region]) => [id, region.word]));
 let selected;
-let mode = 'free';
-let example = false;
 let focusedRegion = '';
-let savedView;
 const defaultTitle = 'Pick a colour';
 const idleStatus = '选一张色卡，再点地球上的物体上色';
 
@@ -184,30 +178,20 @@ function start(renderer) {
   resize();
 
   function refresh() {
-    paintRegions(example ? exampleColors : painted, words);
-    paintFound.hidden = !focusedRegion || example;
-    exampleButton.setAttribute('aria-pressed', String(example));
-    byId('example-label').textContent = example ? '返回涂色' : '看彩色示例';
+    paintRegions(painted, words);
+    paintFound.hidden = !focusedRegion;
     byId('undo').disabled = !history.length;
-    byId('reset').disabled = !painted.size && !example;
+    byId('reset').disabled = !painted.size;
     invalidate();
   }
   refreshWorldColors = () => {
     pendingPaint = undefined;
     cancelTransition();
-    stopExample();
     refresh();
   };
-  function stopExample(restore = true) {
-    example = false;
-    if (restore && savedView) face(savedView.yaw, savedView.pitch);
-    savedView = undefined;
-  }
   function show(message) {
     wordLabel.textContent = selected?.key ?? defaultTitle;
-    status.textContent = message ?? (mode === 'rainbow'
-      ? selected ? `${selected.label} · 点击彩虹色带上色` : '选一张色卡，再点一道彩虹'
-      : selected ? `${selected.label} · 点击地球上的物体上色` : idleStatus);
+    status.textContent = message ?? (selected ? `${selected.label} · 点击地球上的物体上色` : idleStatus);
     wordCard.style.setProperty('--word-color', selected?.color ?? '#c9dcb6');
   }
   function apply(ids, word) {
@@ -257,40 +241,13 @@ function start(renderer) {
   }
   function updatePalette() {
     for (const button of palette.children) {
-      button.hidden = mode === 'rainbow' && !Object.hasOwn(rainbowBands, button.dataset.word);
       button.setAttribute('aria-pressed', String(button.dataset.word === selected?.key));
     }
   }
-  function setMode(next) {
-    if (mode === next && !example) return;
-    cancelTransition();
-    mode = next;
-    stopExample();
-    const rainbowMode = mode === 'rainbow';
-    byId('free').setAttribute('aria-pressed', String(mode === 'free'));
-    byId('guided').setAttribute('aria-pressed', String(mode === 'guided'));
-    rainbowButton.setAttribute('aria-pressed', String(rainbowMode));
-    byId('palette-title').textContent = rainbowMode ? 'Rainbow' : 'Paint box';
-    byId('instructions').textContent = {
-      free: '先选颜色，再点地球上的物体上色。',
-      guided: '选好颜色后，点一个物体开始涂色。',
-      rainbow: '先选颜色，再点彩虹色带上色。',
-    }[mode];
-    if (rainbowMode) {
-      clearFocus();
-      if (!Object.hasOwn(rainbowBands, selected?.key)) selected = undefined;
-    }
-    updatePalette();
-    show();
-    refresh();
-  }
   function pickColor(word) {
     cancelTransition();
-    const wasExample = example;
-    stopExample();
     selected = word;
     updatePalette();
-    if (wasExample) refresh();
     showColorPreview(word);
     show();
   }
@@ -347,13 +304,12 @@ function start(renderer) {
   }
   function paintTarget(hit) {
     const id = typeof hit === 'string' ? hit : hit?.object.userData.region;
-    if (example || !id) return;
+    if (!id) return;
     const band = id.startsWith('rainbow-') ? regions[id].word : undefined;
     if (!selected) {
       show(`找到${band ? rainbowBands[band].label : regions[id].label}了，先选个颜色`);
       return;
     }
-    if (mode === 'rainbow' && !band) return;
     finishPaint();
     const paintedWord = selected;
     const anchored = typeof hit === 'string';
@@ -390,9 +346,6 @@ function start(renderer) {
     return raycaster.intersectObjects(pickables, false, hits).find(hit => hit.object.visible);
   }
 
-  byId('free').addEventListener('click', () => setMode('free'));
-  byId('guided').addEventListener('click', () => setMode('guided'));
-  rainbowButton.addEventListener('click', () => setMode(mode === 'rainbow' ? 'free' : 'rainbow'));
   byId('flip').addEventListener('click', () => {
     cancelTransition(true);
     clearFocus();
@@ -405,32 +358,17 @@ function start(renderer) {
   });
   regionSelect.addEventListener('change', () => {
     const id = regionSelect.value;
-    if (id && mode === 'rainbow') setMode('free');
     cancelTransition(true);
     regionSelect.value = focusedRegion = id;
-    paintFound.hidden = !focusedRegion || example;
+    paintFound.hidden = !focusedRegion;
     if (!focusedRegion) return;
     focus(focusedRegion);
-    show(`找到${regions[focusedRegion].label} · ${example ? '返回涂色后可上色' : '点「涂这里」上色'}`);
+    show(`找到${regions[focusedRegion].label} · 点「涂这里」上色`);
     canvas.focus({ preventScroll: true });
   });
   paintFound.addEventListener('click', () => paintTarget(focusedRegion));
-  exampleButton.addEventListener('click', () => {
-    cancelTransition();
-    if (example) {
-      stopExample();
-      show();
-    } else {
-      savedView = { ...target };
-      example = true;
-      face(0);
-      show('彩色示例 · 可以拖动查看背面');
-    }
-    refresh();
-  });
   byId('undo').addEventListener('click', () => {
     cancelTransition();
-    stopExample();
     const previous = history.pop();
     if (!previous) return;
     for (const [id, word] of previous) {
@@ -443,7 +381,6 @@ function start(renderer) {
   });
   byId('reset').addEventListener('click', () => {
     cancelTransition();
-    stopExample();
     if (painted.size) history.push(new Map(painted));
     painted.clear();
     show('已清空地球的颜色');
@@ -465,11 +402,11 @@ function start(renderer) {
   });
   canvas.addEventListener('pointermove', event => {
     if (event.pointerId !== gesture?.pointerId) {
-      if (event.pointerType === 'mouse' && !example && event.timeStamp - lastHover >= 45) {
+      if (event.pointerType === 'mouse' && event.timeStamp - lastHover >= 45) {
         lastHover = event.timeStamp;
         const hit = pick(event.clientX, event.clientY);
         const id = hit?.object.userData.region;
-        canvas.toggleAttribute('data-target', Boolean(id && (mode !== 'rainbow' || id.startsWith('rainbow-'))));
+        canvas.toggleAttribute('data-target', Boolean(id));
       }
       return;
     }

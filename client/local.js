@@ -1,7 +1,7 @@
 function subscribe(onState, offline) {
   const events = new EventSource('/api/events');
   events.addEventListener('state', event => onState(JSON.parse(event.data)));
-  events.onerror = offline;
+  events.onerror = () => offline();
 }
 
 export function hostClassroom(onState, offline) {

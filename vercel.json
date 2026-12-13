@@ -1,0 +1,11 @@
+{
+  "framework": null,
+  "buildCommand": "npm run build:cloud",
+  "outputDirectory": "web-dist",
+  "functions": { "api/handler.js": { "includeFiles": "dist/teacher.*" } },
+  "rewrites": [
+    { "source": "/teacher", "destination": "/api/handler?route=teacher" },
+    { "source": "/teacher.html", "destination": "/api/handler?route=teacher.html" },
+    { "source": "/teacher.js", "destination": "/api/handler?route=teacher.js" }
+  ]
+}

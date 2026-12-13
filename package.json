@@ -1,0 +1,19 @@
+{
+  "name": "colour-the-earth",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:cloud": "node build.mjs --cloud",
+    "prestart": "npm run build",
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "peerjs": "^1.5.5",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.1"
+  }
+}

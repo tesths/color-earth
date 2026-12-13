@@ -11,7 +11,7 @@
 `tesths/color-earth` 的 `main` 分支已连接 Vercel 项目 `tesths-projects/color-earth`。推送到 `main` 后 Vercel 自动构建并发布生产版本。教师密码仅在生产环境配置，不要提交到仓库。
 
 1. 在 Vercel 导入 GitHub 仓库，使用根目录下的 `vercel.json`。它执行 `npm run build:cloud`，仅公开 `web-dist/`。教师页和脚本由 `api/handler.js` 提供。
-2. 配置环境变量 `TEACHER_PASSWORD` 并部署。教师用 `teacher` 账号打开 `/teacher`，同一域名只开一个教师页。学生打开同一域名的 `/?student=1` 至 `/?student=10`。
+2. 配置环境变量 `TEACHER_PASSWORD` 并部署。教师用 `admin` 账号打开 `/teacher`，同一域名只开一个教师页。学生打开同一域名的 `/?student=1` 至 `/?student=10`。
 3. 云端由教师浏览器持有作品，刷新或关闭教师页会结束本轮。请在课前用教室设备试一次上色和清空。PeerJS 公共信令和 WebRTC 需要网络支持，受限网络可使用下面的局域网模式。组号链接和公共信令房间适合非敏感课堂练习，不提供学生身份认证。
 
 ## 局域网运行
@@ -23,7 +23,7 @@ npm install
 npm start
 ```
 
-1. 教师电脑直接打开 `http://localhost:5173/teacher`。局域网一体机打开 `http://教师电脑局域网地址:5173/teacher`，输入账号 `teacher` 和启动终端显示的本次密码。可在启动前通过环境变量 `TEACHER_PASSWORD` 设置固定密码。
+1. 教师电脑直接打开 `http://localhost:5173/teacher`。局域网一体机打开 `http://教师电脑局域网地址:5173/teacher`，输入账号 `admin` 和启动终端显示的本次密码。可在启动前通过环境变量 `TEACHER_PASSWORD` 设置固定密码。
 2. 给各组分发 `http://教师电脑局域网地址:5173/?student=1` 到 `?student=10`。学生页只显示链接指定的组号，没有换组或教师入口。链接决定组别，拿到其他组的链接也能打开该组。缺少有效组号时仅能单机练习。
 3. 学生先选色，再拖动地球并点击物体上色。小物体也可以通过「找物体」选中后点「涂这里」。涂色、撤销或清空后会自动同步。
 4. 教师大屏实时显示 10 组作品和已涂区域数。点卡片可放大作品，拖动旋转地球，点击「返回作品墙」或按 Esc 退出。放大时仍实时同步，教师不会改动学生的涂色。教师可通过「清空全班作品」确认清空，已连接的学生页会同步更新。

@@ -22,6 +22,6 @@ const host = process.env.HOST || '0.0.0.0';
 server.listen(port, host, () => {
   const addresses = Object.values(os.networkInterfaces()).flat().filter(address => address?.family === 'IPv4' && !address.internal);
   console.log(`课堂服务已启动，端口 ${port}，教师端路径 /teacher`);
-  console.log('局域网教师账号 teacher', process.env.TEACHER_PASSWORD ? '使用已设置的 TEACHER_PASSWORD' : `本次密码 ${teacherPassword}`);
+  console.log('局域网教师账号 admin', process.env.TEACHER_PASSWORD ? '使用已设置的 TEACHER_PASSWORD' : `本次密码 ${teacherPassword}`);
   for (const address of addresses) console.log(`局域网地址：http://${address.address}:${port}`);
 });

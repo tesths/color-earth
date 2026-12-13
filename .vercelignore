@@ -1,0 +1,6 @@
+.env*
+data/
+dist/
+web-dist/
+/*.png
+/*.PNG

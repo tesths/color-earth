@@ -3,9 +3,9 @@ dist/
 data/
 .env*
 !.env.example
-.vercel/
 web-dist/
 .DS_Store
 /*.png
 /*.PNG
 *.log
+.vercel

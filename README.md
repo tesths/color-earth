@@ -8,6 +8,8 @@
 
 ## Vercel 部署
 
+`tesths/color-earth` 的 `main` 分支已连接 Vercel 项目 `tesths-projects/color-earth`。推送到 `main` 后 Vercel 自动构建并发布生产版本。教师密码仅在生产环境配置，不要提交到仓库。
+
 1. 在 Vercel 导入 GitHub 仓库，使用根目录下的 `vercel.json`。它执行 `npm run build:cloud`，仅公开 `web-dist/`。教师页和脚本由 `api/handler.js` 提供。
 2. 配置环境变量 `TEACHER_PASSWORD` 并部署。教师用 `teacher` 账号打开 `/teacher`，同一域名只开一个教师页。学生打开同一域名的 `/?student=1` 至 `/?student=10`。
 3. 云端由教师浏览器持有作品，刷新或关闭教师页会结束本轮。请在课前用教室设备试一次上色和清空。PeerJS 公共信令和 WebRTC 需要网络支持，受限网络可使用下面的局域网模式。组号链接和公共信令房间适合非敏感课堂练习，不提供学生身份认证。

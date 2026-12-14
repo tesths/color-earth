@@ -316,7 +316,7 @@ const clearClassroom = hostClassroom(applyState, () => {
   connection.innerHTML = '<i></i>连接中断，正在重试';
 });
 document.getElementById('clear-class').addEventListener('click', async () => {
-  if (!window.confirm('确定清空全班 10 个小组的作品吗？')) return;
+  if (!window.confirm(`确定清空全班 ${STUDENT_COUNT} 个小组的作品吗？`)) return;
   const button = document.getElementById('clear-class');
   button.disabled = true;
   try {

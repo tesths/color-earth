@@ -1,4 +1,4 @@
-export const STUDENT_COUNT = 10;
+export const STUDENT_COUNT = 8;
 export const words = Object.fromEntries([
   ['red', '红色', '#e9564f'], ['orange', '橙色', '#ed873e'], ['yellow', '黄色', '#edbd37'],
   ['green', '绿色', '#50a256'], ['blue', '蓝色', '#398cc5'], ['purple', '紫色', '#9466c8'],

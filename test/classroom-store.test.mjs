@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ClassroomStore } from '../lib/classroom-store.js';
 
-test('ten groups are independent and a new classroom starts empty', () => {
+test('eight groups are independent and a new classroom starts empty', () => {
   const store = new ClassroomStore();
-  assert.equal(store.snapshot().students.length, 10);
+  assert.equal(store.snapshot().students.length, 8);
   const saved = store.save(1, { ocean: 'blue' }, store.round);
   saved.entry.colors.ocean = 'red';
   assert.equal(store.snapshot().students[0].colors.ocean, 'blue');
@@ -12,10 +12,10 @@ test('ten groups are independent and a new classroom starts empty', () => {
   assert.deepEqual(new ClassroomStore().snapshot().students[0].colors, {});
 });
 
-test('clearing rejects late uploads from all ten groups', () => {
+test('clearing rejects late uploads from all eight groups', () => {
   const store = new ClassroomStore();
   const round = store.round;
-  for (let id = 1; id <= 10; id++) store.save(id, { land: 'green' }, round);
+  for (let id = 1; id <= 8; id++) store.save(id, { land: 'green' }, round);
   const cleared = store.clear();
   assert.notEqual(round, cleared.round);
   for (const row of cleared.students) {
@@ -31,5 +31,5 @@ test('invalid colors, regions and groups are rejected', () => {
   for (const colors of [{ unknown: 'blue' }, { ocean: 'ultraviolet' }, []]) {
     assert.ok(store.save(1, colors, store.round).error);
   }
-  assert.ok(store.save(11, {}, store.round).error);
+  assert.ok(store.save(9, {}, store.round).error);
 });

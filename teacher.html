@@ -26,7 +26,16 @@
   </main>
   <button id="close-preview" class="clear-class" type="button" hidden>返回作品墙</button>
   <section id="combined-view" class="combined-view" aria-hidden="true">
-    <h2>蚌埠博雅培文欢迎您</h2>
+    <h2><span lang="en">Welcome to BOYA PEIWEN SCHOOL</span>博雅培文实验学校欢迎您</h2>
+    <button id="open-gate" aria-label="查看学校大门" hidden></button>
+    <dialog id="gate" aria-label="蚌埠博雅培文实验学校">
+      <img alt="博雅培文实验学校校门">
+      <form method="dialog">
+        <input type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <button type="button">选择校门照片</button>
+        <button>关闭</button>
+      </form>
+    </dialog>
     <button id="return-class" type="button">返回作品墙</button>
   </section>
   <script type="module" src="./teacher.js"></script>

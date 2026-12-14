@@ -271,7 +271,17 @@ h2 { font-size: 29px; font-weight: 900; line-height: 1.05; }
 .is-combined .orbit-effects { display: block; position: fixed; inset: 0; z-index: 3; pointer-events: none; }
 .is-combined .combined-view h2 { animation: welcome-arrive .8s 4.5s both; }
 @media (prefers-reduced-motion: reduce) { .is-combined .combined-view h2 { animation: none; opacity: 1; } }
-.combined-view button { position: absolute; top: 20px; right: 24px; min-height: 42px; padding: 8px 15px; border: 1px solid #bfd3ca; border-radius: 8px; background: #fff; color: #244d46; pointer-events: auto; }
+.combined-view button { min-height: 42px; padding: 8px 15px; border: 1px solid #bfd3ca; border-radius: 8px; background: #fff; color: #244d46; pointer-events: auto; }
+#return-class { position: absolute; top: 20px; right: 24px; }
+#open-gate { position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%); background: transparent; border: none; }
+#open-gate:hover { outline: 2px solid #ffffffac; }
+#gate { pointer-events: auto; padding: 10px; margin: auto; border: none; border-radius: 8px; }
+#gate::backdrop { background: #142723ab; }
+#gate img { display: block; max-width: 88vw; max-height: 74vh; }
+#gate form { display: flex; justify-content: space-between; margin-top: 10px; }
+.combined-view h2 span { display: block; font-size: .65em; margin-bottom: .3em; }
+.is-combined .combined-view h2 { bottom: 3vh; font-size: min(48px, 5vh); }
+@media (max-width: 600px) { .is-combined .combined-view h2 { font-size: min(25px, 5vh); bottom: 8vh; } }
 @keyframes welcome-arrive { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 1050px) {
   .teacher-workspace { width: calc(100% - 36px); }

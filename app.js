@@ -300,7 +300,7 @@ function start(renderer) {
     if (!point || id === 'sun') return;
     const yaw = -Math.atan2(point.x, point.z);
     const pitch = Math.atan2(point.y, Math.hypot(point.x, point.z));
-    face(yaw, THREE.MathUtils.clamp(pitch, -.58, .58));
+    face(yaw, pitch);
   }
   function paintTarget(hit) {
     const id = typeof hit === 'string' ? hit : hit?.object.userData.region;
@@ -426,7 +426,7 @@ function start(renderer) {
       gesture.lastX = event.clientX;
     }
     target.yaw = gesture.yaw + dx * sensitivity;
-    target.pitch = THREE.MathUtils.clamp(gesture.pitch + dy * sensitivity, -.70, .70);
+    target.pitch = THREE.MathUtils.clamp(gesture.pitch + dy * sensitivity, -Math.PI / 2, Math.PI / 2);
     invalidate();
   });
   canvas.addEventListener('pointerup', event => {
@@ -457,7 +457,7 @@ function start(renderer) {
     event.preventDefault();
     cancelTransition(true);
     clearFocus();
-    turnTo(target.yaw + offset[0], THREE.MathUtils.clamp(target.pitch + offset[1], -.7, .7), 295);
+    turnTo(target.yaw + offset[0], THREE.MathUtils.clamp(target.pitch + offset[1], -Math.PI / 2, Math.PI / 2), 295);
   });
   refresh();
 }

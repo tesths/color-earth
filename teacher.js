@@ -197,8 +197,45 @@ if (finalWorld) {
   const school = finalWorld.school;
   school.rotation.set(.24, Math.PI, 0);
   school.position.set(0, -.32, school.position.length() + .06);
-  school.scale.setScalar(1.22);
+  school.scale.setScalar(1.36);
 }
+
+const openGate = document.querySelector('#open-gate');
+const gate = document.querySelector('#gate');
+const photo = gate.querySelector('img');
+const file = gate.querySelector('input');
+openGate.onclick = () => {
+  let saved;
+  try { saved = localStorage.getItem('campusPhoto'); } catch {}
+  if (!saved) {
+    render();
+    const crop = document.createElement('canvas');
+    crop.width = 1080;
+    crop.height = 720;
+    const size = Math.min(innerHeight * .81, innerWidth * .84) * canvas.width / innerWidth;
+    crop.getContext('2d').drawImage(canvas, canvas.width / 2 - size * .15, canvas.height * .42 - size * .1,
+      size * .3, size * .2, 0, 0, 1080, 720);
+    saved = crop.toDataURL();
+  }
+  photo.src = saved;
+  gate.showModal();
+};
+gate.querySelector('button').onclick = () => file.click();
+file.onchange = async () => {
+  if (!file.files.length) return;
+  try {
+    const bitmap = await createImageBitmap(file.files[0]);
+    const scale = Math.min(1, 1920 / Math.max(bitmap.width, bitmap.height));
+    const image = document.createElement('canvas');
+    image.width = bitmap.width * scale;
+    image.height = bitmap.height * scale;
+    image.getContext('2d').drawImage(bitmap, 0, 0, image.width, image.height);
+    bitmap.close();
+    photo.src = image.toDataURL('image/jpeg', .9);
+    localStorage.setItem('campusPhoto', photo.src);
+  } catch { alert('照片无法保存，请选择较小的 JPG 或 PNG 图片。'); }
+  file.value = '';
+};
 
 function render() {
   cancelAnimationFrame(frame);
@@ -246,6 +283,9 @@ function render() {
     renderer.setViewport(0, 0, width, height);
     renderer.setScissor(0, 0, width, height);
     renderer.render(finale, entry.camera);
+    openGate.hidden = revealProgress < 1;
+    openGate.style.width = `${size * .26}px`;
+    openGate.style.height = `${size * .16}px`;
     if (revealProgress < 1) frame = requestAnimationFrame(render);
     return;
   }
@@ -335,6 +375,7 @@ document.getElementById('combine-class').addEventListener('click', () => {
     return { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2, size: Math.min(bounds.width * 2.8 / 3.3, bounds.height) };
   });
   isCombined = true;
+  openGate.hidden = true;
   const bearing = point => Math.atan2(point.y - innerHeight / 2, point.x - innerWidth / 2);
   [...mergeOrigins].sort((first, second) => bearing(first) - bearing(second)).forEach((origin, index) => {
     origin.angle = Math.PI * ((index + .5) / 5 - 1);

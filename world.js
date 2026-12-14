@@ -18,14 +18,15 @@ const gray = {
   sun: '#e7dcca', cloud: '#f0eee7', rainbow: '#dce2ed',
   schoolRoof: '#aaa49e', schoolWalls: '#dedad0', boatSail: '#e6e1d6', boatHull: '#aaa39b',
   mushroomCaps: '#aaa4a6', mushroomStems: '#dad5cb', pond: '#97adb0',
-  duck: '#d4cfc1', duckBill: '#b8afa3', windmillTower: '#d4cec2', windmillBlades: '#ada8b2',
+  duck: '#d4cfc1', duckBill: '#b8afa3', grove: '#a6b897', shallows: '#acc4c6',
+  bird: '#b1bbc4', bear: '#b8a899', rabbit: '#dedbd2', cat: '#d9c8ba', dog: '#b8a99d',
   apple: '#b9a2a0', appleLeaf: '#a6b0a0', pumpkin: '#b6a29c', pumpkinStem: '#9ea990',
   cactus: '#a2aea2', flower: '#b7a9b5', flowerCenter: '#c6b587', pot: '#c8b4a0',
   fish: '#a3afb4', fishFin: '#c9ba9e', fishEye: '#575c5c',
 };
 
 function bayEdge(angle) {
-  return 1.08 + .11 * Math.sin(2 * angle + .4) + .075 * Math.cos(3 * angle - .5)
+  return 1.01 + .11 * Math.sin(2 * angle + .4) + .075 * Math.cos(3 * angle - .5)
     + .047 * Math.sin(5 * angle + .1);
 }
 
@@ -208,7 +209,7 @@ export function createWorld(scene, compact = false) {
   const front = makePatch(new THREE.Vector3(-.10, .055, 1), .82, .87, .45);
   const back = makePatch(new THREE.Vector3(.15, .025, -1), .79, .83, 1.75);
   const west = makePatch(new THREE.Vector3(-.98, -.06, -.08), .39, .48, 1.1);
-  const schoolAt = new THREE.Vector2(.02, -.015);
+  const schoolAt = new THREE.Vector2(.10, -.05);
   const mushroomsAt = new THREE.Vector2(.14, -.49);
   const purpleFlowersAt = new THREE.Vector2(-.08, .34);
   const appleAt = new THREE.Vector2(-.65, .10);
@@ -216,7 +217,16 @@ export function createWorld(scene, compact = false) {
   const cactusAt = new THREE.Vector2(-.015, -.29);
   const flowerAt = new THREE.Vector2(-.34, -.30);
   const pondAt = new THREE.Vector2(.42, -.25);
-  const windmillAt = new THREE.Vector2(-.23, .27);
+  const animals = [
+    ['bird', front, .29, .44], ['cat', front, -.43, .04],
+    ['bear', back, -.23, .27], ['rabbit', back, .09, -.18], ['dog', west, 0, -.22],
+  ];
+  const shallows = gridGeometry(8, 144, (step, slice) => {
+    const angle = slice * TAU;
+    return { point: bayDirection(angle, bayEdge(angle) - .16 + .16 * step).multiplyScalar(radius + .008), shade: .9 + step * .1 };
+  });
+  mesh(planet, 'shallows', shallows, material('shallows', { vertexColors: true }));
+  anchors.set('shallows', bayDirection(3.42, bayEdge(3.42) - .08));
   mesh(planet, 'land', landGeometry(false, compact), material('land', { vertexColors: true }));
   mesh(planet, 'sand', landGeometry(true, compact), material('sand', { vertexColors: true }));
   const river = riverGeometry(front);
@@ -294,18 +304,22 @@ export function createWorld(scene, compact = false) {
       const scale = .61 + .44 * random();
       const near = (point, clearance) => Math.hypot(point.x - x, point.y - y) < clearance;
       const reservedForProp = patch === front
-        ? near(schoolAt, .25) || near(mushroomsAt, .15) || near(purpleFlowersAt, .17)
+        ? near(schoolAt, .35) || near(mushroomsAt, .15) || near(purpleFlowersAt, .17)
           || near(appleAt, .18) || near(pumpkinAt, .18) || near(cactusAt, .19) || near(flowerAt, .14)
-        : patch === back && (near(pondAt, .24) || near(windmillAt, .20));
-      const reserved = reservedForProp || shoreDistance(patch.surface(x, y).normalize()) < beachWidth + .02;
+        : patch === back && near(pondAt, .24);
+      const reserved = reservedForProp || animals.some(([, area, ax, ay]) => area === patch && Math.hypot(ax - x, ay - y) < .16)
+        || shoreDistance(patch.surface(x, y).normalize()) < beachWidth + .02;
       plantTree(patch, x, y, scale, reserved);
       if (!reserved) planted.push([x, y]);
     }
     return planted;
   }
-  const frontTrees = plantForest(front, 43);
-  plantForest(back, 39);
-  plantForest(west, 14);
+  const frontTrees = plantForest(front, 35);
+  plantForest(back, 31);
+  const groveStart = crowns.length;
+  const [[gx, gy]] = plantForest(west, 11);
+  batch('grove', orb, material('grove'), crowns.splice(groveStart));
+  anchors.set('grove', west.surface(gx, gy));
   const [treeX, treeY] = frontTrees.find(([x, y]) => Math.hypot(x - .39, y - .39) < .36) ?? frontTrees[0];
   anchors.set('trees', front.surface(treeX, treeY));
   anchors.set('trunks', front.surface(treeX, treeY));
@@ -338,9 +352,15 @@ export function createWorld(scene, compact = false) {
     anchors.set(id, patch.surface(x, y));
     if (centerId !== id) anchors.set(centerId, patch.surface(x, y));
   }
-  flowerBed('redFlowers', front, -.35, -.17, 34);
+  flowerBed('redFlowers', front, -.35, -.17, 41, 'flowerCenter');
   flowerBed('purpleFlowers', front, purpleFlowersAt.x, purpleFlowersAt.y, 24);
-  flowerBed('pinkFlowers', back, -.22, -.19, 32);
+  flowerBed('pinkFlowers', back, -.22, -.19, 39, 'flowerCenter');
+  const border = Array.from({ length: 28 }, (_, i) => {
+    const angle = TAU * i / 28;
+    const point = back.surface(-.22 + .18 * Math.cos(angle), -.19 + .15 * Math.sin(angle), .006);
+    return { point, normal: point.clone().normalize(), scale: new THREE.Vector3(.042, .029, .042), shade: .94 };
+  });
+  batch('pinkFlowers', petalGeometry, new THREE.MeshStandardMaterial({ color: '#f7ebcd' }), border);
   flowerBed('flower', front, flowerAt.x, flowerAt.y, 9, 'flowerCenter');
 
   function landmark(point, ids, viewFrom = point) {
@@ -377,8 +397,10 @@ export function createWorld(scene, compact = false) {
     return geometry.translate(0, 0, -depth / 2);
   }
 
-  const school = landmark(front.surface(schoolAt.x, schoolAt.y, -.035), ['schoolRoof', 'schoolWalls'], front.surface(schoolAt.x, schoolAt.y + .30));
-  school.rotation.y += .22;
+  const school = landmark(front.surface(schoolAt.x, schoolAt.y, .01), ['schoolRoof', 'schoolWalls']);
+  school.rotation.set(.29, Math.PI, 0);
+  school.scale.setScalar(1.28);
+  box(school, 'schoolWalls', [0, .004, -.03], [1.04, .075, .48], .02, ivory);
   for (const side of [-1, 1]) {
     box(school, 'schoolWalls', [side * .36, .13, 0], [.25, .30, .27], .018);
     box(school, 'schoolRoof', [side * .37, .28, 0], [.27, .045, .31], .012);
@@ -392,13 +414,24 @@ export function createWorld(scene, compact = false) {
   box(school, 'schoolRoof', [0, .444, -.237], [.012, .046, .008], .003, detail);
   box(school, 'schoolRoof', [-.016, .424, -.237], [.038, .012, .008], .003, detail);
   box(school, 'schoolWalls', [0, .171, 0], [.49, .39, .34], .035);
-  box(school, 'schoolWalls', [0, .255, -.181], [.22, .10, .026], .018, ivory);
+  const sign = document.createElement('canvas');
+  sign.width = 768;
+  sign.height = 144;
+  const ctx = sign.getContext('2d');
+  ctx.fillStyle = '#9e3031';
+  ctx.fillRect(0, 0, 768, 144);
+  ctx.fillStyle = '#ffedaa';
+  ctx.font = 'bold 88px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('博雅培文实验学校', 384, 103);
+  const map = new THREE.CanvasTexture(sign);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const plaque = piece(school, 'schoolWalls', new THREE.PlaneGeometry(.46, .086), [0, .266, -.226], new THREE.MeshBasicMaterial({ map }));
+  plaque.rotation.y = Math.PI;
   piece(school, 'schoolRoof', prism([[-.31, 0], [0, .23], [.31, 0]], .39, .025), [.008, .342, 0]);
-  box(school, 'schoolRoof', [.17, .522, .08], [.078, .17, .077], .023);
-  box(school, 'schoolWalls', [0, .074, -.172], [.101, .153, .025], .011, detail);
-  for (const x of [-.13, .13]) {
-    box(school, 'schoolWalls', [x, .222, -.17], [.076, .076, .028], .013, ivory);
-    box(school, 'schoolWalls', [x, .222, -.186], [.050, .046, .014], .006, detail);
+  box(school, 'schoolWalls', [0, .118, -.172], [.32, .20, .025], .011, detail);
+  for (const x of [-.192, -.07, .07, .192]) {
+    box(school, 'schoolWalls', [x, .13, -.204], [.039, .21, .04], .006, ivory);
   }
 
   const boatPoint = new THREE.Vector3(.80, .47, .39).normalize().multiplyScalar(radius - .012);
@@ -439,26 +472,30 @@ export function createWorld(scene, compact = false) {
   oval(duck, 'duckBill', [.137, .107, -.027], [.047, .023, .044]);
   for (const z of [-.048, .043]) oval(duck, 'duck', [.101, .144, z], [.013, .014, .009], detail);
 
-  const windmill = landmark(back.surface(windmillAt.x, windmillAt.y, -.045), ['windmillTower', 'windmillBlades'], back.surface(windmillAt.x, windmillAt.y - .20));
-  const towerCoat = material('windmillTower');
-  piece(windmill, 'windmillTower', new THREE.CylinderGeometry(.13, .207, .37, 32), [0, .174, 0], towerCoat);
-  oval(windmill, 'windmillTower', [0, .356, 0], [.146, .118, .146], towerCoat);
-  const rotor = new THREE.Group();
-  rotor.position.set(0, .323, .172);
-  rotor.rotation.x = -.54;
-  windmill.add(rotor);
-  const bladeCoat = material('windmillBlades');
-  const armGeometry = new RoundedBoxGeometry(.041, .291, .035, 2, .014);
-  const bladeGeometry = new RoundedBoxGeometry(.092, .194, .039, 3, .019);
-  for (let index = 0; index < 4; index++) {
-    const arm = new THREE.Group();
-    arm.rotation.z = .57 + index * TAU / 4;
-    rotor.add(arm);
-    piece(arm, 'windmillBlades', armGeometry, [0, .133, 0], bladeCoat);
-    piece(arm, 'windmillBlades', bladeGeometry, [.027, .234, .013], bladeCoat);
-  }
-  oval(rotor, 'windmillBlades', [0, 0, .029], [.064, .064, .039], bladeCoat);
 
+  for (const [id, patch, x, y] of animals) {
+    const pet = landmark(patch.surface(x, y, .04), [id]);
+    pet.rotateX(-1.15);
+    pet.scale.setScalar(id === 'bird' ? .74 : .88);
+    const coat = material(id);
+    const part = (position, scale, finish = coat) => oval(pet, id, position, scale, finish);
+    part([0, .08, 0], [.115, .135, .105]);
+    part([0, .22, .025], [.146, .13, .12]);
+    for (const side of [-1, 1]) {
+      part([side * .057, .235, .138], [.015, .02, .012], detail);
+      part([side * .075, .005, .05], [.052, .042, .057]);
+      if (id === 'cat') piece(pet, id, new THREE.ConeGeometry(.065, .14, 4), [side * .092, .327, .022], coat).rotation.z = -.29 * side;
+      if (id === 'bear') part([side * .108, .322, .014], [.059, .059, .04]);
+      if (id === 'rabbit') part([side * .065, .397, .014], [.045, .128, .037]).rotation.z = -.18 * side;
+      if (id === 'dog') part([side * .139, .215, .046], [.052, .113, .055], detail).rotation.z = .21 * side;
+      if (id === 'bird') part([side * .137, .116, 0], [.1, .047, .05]).rotation.z = .55 * side;
+    }
+    if (id === 'bird') part([0, .19, .153], [.046, .026, .049], new THREE.MeshStandardMaterial({color: '#ef993c'}));
+    else {
+      part([0, .177, .133], [.061, .043, .025], ivory);
+      part([0, .19, .158], [.021, .015, .011], detail);
+    }
+  }
   const apple = landmark(front.surface(appleAt.x, appleAt.y, -.018), ['apple', 'appleLeaf']);
   const appleCoat = material('apple', { roughness: .42 });
   const appleLeafCoat = material('appleLeaf');
@@ -541,6 +578,10 @@ export function createWorld(scene, compact = false) {
   const sun = mesh(scene, 'sun', orb, material('sun', { roughness: .82, emissive: '#e8a642', emissiveIntensity: .07 }));
   sun.position.set(2.42, 1.98, -.9);
   sun.scale.setScalar(.43);
+  for (let i = 0; i < 12; i++) {
+    const angle = i * TAU / 12;
+    oval(sun, 'sun', [1.34 * Math.sin(angle), 1.34 * Math.cos(angle), 0], [.085, i % 2 ? .18 : .25, .08], sun.material).rotation.z = -angle;
+  }
   anchors.set('sun', sun.position.clone());
   const sunHome = sun.position.clone();
   Object.keys(rainbowBands).forEach((word, band) => {

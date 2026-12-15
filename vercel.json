@@ -3,6 +3,9 @@
   "buildCommand": "npm run build:cloud",
   "outputDirectory": "web-dist",
   "functions": { "api/handler.js": { "includeFiles": "dist/teacher.*" } },
+  "headers": [
+    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, immutable" }] }
+  ],
   "rewrites": [
     { "source": "/teacher", "destination": "/api/handler?route=teacher" },
     { "source": "/teacher.html", "destination": "/api/handler?route=teacher.html" },

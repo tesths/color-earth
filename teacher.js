@@ -351,9 +351,11 @@ function paintCombinedWorld() {
 
 new ResizeObserver(render).observe(grid);
 window.addEventListener('resize', render);
-const clearClassroom = hostClassroom(applyState, () => {
+const clearClassroom = hostClassroom(applyState, reason => {
   connection.classList.add('is-offline');
-  connection.innerHTML = '<i></i>连接中断，正在重试';
+  connection.innerHTML = reason === 'unavailable-id'
+    ? '<i></i>已有教师大屏在线，请关闭其他教师端后重试'
+    : '<i></i>连接中断，正在重试';
 });
 document.getElementById('clear-class').addEventListener('click', async () => {
   if (!window.confirm(`确定清空全班 ${STUDENT_COUNT} 个小组的作品吗？`)) return;
